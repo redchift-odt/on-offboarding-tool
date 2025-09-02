@@ -1,0 +1,97 @@
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+
+# --- Fenetre principale ---
+$form = New-Object Windows.Forms.Form
+$form.Text = 'Offboarding Tool'
+$form.Size = New-Object Drawing.Size(500,400)
+$form.StartPosition = 'CenterScreen'
+$form.BackColor = 'White'
+
+# --- Titre ---
+$labelTitle = New-Object Windows.Forms.Label
+$labelTitle.Text = 'OFFBOARDING TOOL'
+$labelTitle.Font = New-Object Drawing.Font('Arial',20,[Drawing.FontStyle]::Bold)
+$labelTitle.ForeColor = 'DarkRed'
+$labelTitle.AutoSize = $true
+$labelTitle.Location = New-Object Drawing.Point(120,20)
+$form.Controls.Add($labelTitle)
+
+# --- Champ CSL ---
+$labelCSL = New-Object Windows.Forms.Label
+$labelCSL.Text = 'CSL:'
+$labelCSL.Location = '50,80'
+$form.Controls.Add($labelCSL)
+
+$textCSL = New-Object Windows.Forms.TextBox
+$textCSL.Location = '150,80'
+$form.Controls.Add($textCSL)
+
+# --- Champ Full Name ---
+$labelFull = New-Object Windows.Forms.Label
+$labelFull.Text = 'Full Name (First Last):'
+$labelFull.Location = '50,110'
+$form.Controls.Add($labelFull)
+
+$textFull = New-Object Windows.Forms.TextBox
+$textFull.Location = '200,110'
+$form.Controls.Add($textFull)
+
+# --- Champ PC Name ---
+$labelPC = New-Object Windows.Forms.Label
+$labelPC.Text = 'PC Name:'
+$labelPC.Location = '50,140'
+$form.Controls.Add($labelPC)
+
+$textPC = New-Object Windows.Forms.TextBox
+$textPC.Location = '150,140'
+$form.Controls.Add($textPC)
+
+# --- Bouton Generate ---
+$button = New-Object Windows.Forms.Button
+$button.Text = 'Generate'
+$button.Location = '180,250'
+$button.Width = 100
+$button.BackColor = 'LightGreen'
+$form.Controls.Add($button)
+
+# --- Action bouton ---
+$button.Add_Click({
+    $CSL = $textCSL.Text
+    $Full = $textFull.Text
+    $PCName = $textPC.Text
+
+    # Split first/last name
+    $parts = $Full.Split(" ")
+    $First = $parts[0]
+    $Last = $parts[1]
+
+    # Build email
+    $Email = "$First.$Last@al-enterprise.com"
+
+    # DateTime
+    $date = Get-Date -Format 'yyyyMMdd_HHmmss'
+
+    # Filename
+    $filename = "$PSScriptRoot\${First}_${Last}_${date}_offboarding.txt"
+
+    # File content
+    $content = @()
+    $content += "Date and time : $date"
+    $content += "CSL : $CSL"
+    $content += "Name : $Last $First"
+    $content += "PC Name : $PCName"
+    $content += "Email : $Email"
+    $content += ""
+    $content += "[ ] Offboarding"
+    $content += "[ ] HR Mail"
+    $content += "[ ] Asset update"
+
+    $content | Out-File $filename -Encoding UTF8
+
+    [System.Windows.Forms.MessageBox]::Show("File created: $filename`nEmail: $Email","Offboarding done",[Windows.Forms.MessageBoxButtons]::OK,[Windows.Forms.MessageBoxIcon]::Information)
+    $form.Close()
+})
+
+# --- Lancer UI ---
+[void]$form.ShowDialog()
