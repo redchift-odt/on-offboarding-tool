@@ -1,0 +1,123 @@
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+
+# --- Main window ---
+$form = New-Object Windows.Forms.Form
+$form.Text = 'Onboarding Tool'
+$form.Size = New-Object Drawing.Size(500,550)
+$form.StartPosition = 'CenterScreen'
+$form.BackColor = 'White'
+
+# --- Title ---
+$labelTitle = New-Object Windows.Forms.Label
+$labelTitle.Text = 'ONBOARDING TOOL'
+$labelTitle.Font = New-Object Drawing.Font('Arial',20,[Drawing.FontStyle]::Bold)
+$labelTitle.ForeColor = 'DarkBlue'
+$labelTitle.AutoSize = $true
+$labelTitle.Location = New-Object Drawing.Point(120,20)
+$form.Controls.Add($labelTitle)
+
+# --- Input fields ---
+$labelFirst = New-Object Windows.Forms.Label
+$labelFirst.Text = 'First name:'
+$labelFirst.Location = '50,80'
+$form.Controls.Add($labelFirst)
+
+$textFirst = New-Object Windows.Forms.TextBox
+$textFirst.Location = '150,80'
+$form.Controls.Add($textFirst)
+
+$labelLast = New-Object Windows.Forms.Label
+$labelLast.Text = 'Last name:'
+$labelLast.Location = '50,110'
+$form.Controls.Add($labelLast)
+
+$textLast = New-Object Windows.Forms.TextBox
+$textLast.Location = '150,110'
+$form.Controls.Add($textLast)
+
+$labelPC = New-Object Windows.Forms.Label
+$labelPC.Text = 'PC Number:'
+$labelPC.Location = '50,140'
+$form.Controls.Add($labelPC)
+
+$textPC = New-Object Windows.Forms.TextBox
+$textPC.Location = '150,140'
+$form.Controls.Add($textPC)
+
+$labelCSL = New-Object Windows.Forms.Label
+$labelCSL.Text = 'CSL:'
+$labelCSL.Location = '50,170'
+$form.Controls.Add($labelCSL)
+
+$textCSL = New-Object Windows.Forms.TextBox
+$textCSL.Location = '150,170'
+$form.Controls.Add($textCSL)
+
+# --- Checklist ---
+$tasks = @(
+    'PC prepared',
+    'PC assigned on Salesforce',
+    'Rainbow account existed',
+    'AD account created',
+    'Deskbooking created',
+    'Ricoh account created'
+)
+
+$checkboxes = @()
+$y = 210
+foreach ($task in $tasks) {
+    $cb = New-Object Windows.Forms.CheckBox
+    $cb.Text = $task
+    $cb.Location = New-Object Drawing.Point(50,$y)
+    $form.Controls.Add($cb)
+    $checkboxes += $cb
+    $y += 25
+}
+
+# --- Generate button ---
+$button = New-Object Windows.Forms.Button
+$button.Text = 'Generate'
+$button.Location = '180,400'
+$button.Width = 100
+$button.BackColor = 'LightGreen'
+$form.Controls.Add($button)
+
+# --- Button action ---
+$button.Add_Click({
+    $first = $textFirst.Text
+    $last = $textLast.Text
+    $pc = $textPC.Text
+    $csl = $textCSL.Text
+    $email = "$first.$last@al-enterprise.com"
+    $date = Get-Date -Format 'yyyy-MM-dd'
+    $filename = "onboarding_${last}_${first}_$date.txt"
+
+    $content = @()
+    $content += "==============================="
+    $content += "        ONBOARDING REPORT"
+    $content += "==============================="
+    $content += "Last name: $last"
+    $content += "First name: $first"
+    $content += "PC Number: $pc"
+    $content += "CSL: $csl"
+    $content += "Email: $email"
+    $content += "Date: $date"
+    $content += ""
+    $content += "Checklist:"
+    foreach ($cb in $checkboxes) {
+        if ($cb.Checked) {
+            $content += "[X] $($cb.Text)"
+        } else {
+            $content += "[ ] $($cb.Text)"
+        }
+    }
+
+    $content | Out-File $filename -Encoding UTF8
+
+    [System.Windows.Forms.MessageBox]::Show("Report created: $filename`nEmail: $email","Onboarding done",[Windows.Forms.MessageBoxButtons]::OK,[Windows.Forms.MessageBoxIcon]::Information)
+    $form.Close()
+})
+
+# --- Run UI ---
+[void]$form.ShowDialog()
